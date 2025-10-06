@@ -21,10 +21,16 @@ const movedPieces = {
 
 let scores = { X: 0, O: 0, T: 0 };
 
+// === تعديل: حفظ نقاط كل لاعب في مفتاح منفصل حسب الدور ===
 function loadScores() {
   try {
-    const raw = localStorage.getItem("xoScores");
-    if (raw) scores = JSON.parse(raw);
+    const rawX = localStorage.getItem("xoScores_X");
+    const rawO = localStorage.getItem("xoScores_O");
+    const rawT = localStorage.getItem("xoScores_T");
+
+    scores.X = rawX ? JSON.parse(rawX) : 0;
+    scores.O = rawO ? JSON.parse(rawO) : 0;
+    scores.T = rawT ? JSON.parse(rawT) : 0;
   } catch (e) {
     scores = { X: 0, O: 0, T: 0 };
   }
@@ -32,8 +38,11 @@ function loadScores() {
 }
 
 function saveScores() {
-  localStorage.setItem("xoScores", JSON.stringify(scores));
+  localStorage.setItem("xoScores_X", JSON.stringify(scores.X));
+  localStorage.setItem("xoScores_O", JSON.stringify(scores.O));
+  localStorage.setItem("xoScores_T", JSON.stringify(scores.T));
 }
+// ==========================================================
 
 function updateScoreboardUI() {
   if (scoreXEl) scoreXEl.textContent = String(scores.X);
@@ -87,15 +96,13 @@ cells.forEach((cell, idx) => {
         clearSelection();
         cell.classList.add("selected");
         selectedCell = cell;
-        updateStatus(`${currentTurn} selected `);
+        updateStatus(`${currentTurn} selected`);
       }
       return;
     }
 
     if (content === "") {
-      if (!selectedCell) {
-        return;
-      }
+      if (!selectedCell) return;
       if (selectedCell.textContent.trim() !== currentTurn) return;
 
       const pieceId = selectedCell.dataset.pieceId;
